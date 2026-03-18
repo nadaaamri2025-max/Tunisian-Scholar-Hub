@@ -1,0 +1,23 @@
+packages:
+  "framer-motion": "For page transitions, list animations, and polished interactions"
+  "recharts": "For rendering the analytics dashboard charts"
+  "clsx": "For conditional tailwind class merging"
+  "tailwind-merge": "For conditional tailwind class merging"
+  "date-fns": "For formatting timestamps"
+  "react-markdown": "For rendering markdown in the AI chatbot responses"
+
+images:
+  - path: "artifacts/tunisian-learn/public/images/hero-bg.png"
+    description: "Abstract geometric background in deep royal blue and warm amber gold, Mediterranean academic vibe, subtle lighting"
+    aspect_ratio: "16:9"
+  - path: "artifacts/tunisian-learn/public/images/logo.png"
+    description: "Minimalist modern logo for a learning platform, combining a book and a subtle geometric arch, deep blue and amber colors, transparent background"
+    aspect_ratio: "1:1"
+  - path: "artifacts/tunisian-learn/public/images/moncef-avatar.png"
+    description: "Friendly illustrated 3D avatar of an academic mentor wearing glasses, warm inviting smile, Mediterranean features, professional but approachable, deep blue background"
+    aspect_ratio: "1:1"
+
+notes:
+  - The AI chat endpoint `/api/openai/support/chat` uses SSE (Server-Sent Events) and requires raw fetch + ReadableStream parsing.
+  - Using localStorage for simple username-based pseudo-auth as requested.
+  - Expects backend to support standard CRUD operations as defined in the provided OpenAPI spec.

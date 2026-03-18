@@ -1,22 +1,33 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Tunisian Student Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication and user profile
+  - name: resources
+    description: Learning resources and materials
+  - name: rooms
+    description: Collaborative study rooms
+  - name: messages
+    description: Chat messages in study rooms
+  - name: openai
+    description: AI emotional support chatbot
+  - name: analytics
+    description: Dashboard analytics
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +35,281 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user profile
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "401":
+          description: Not authenticated
+
+  /auth/profile:
+    post:
+      operationId: createOrUpdateProfile
+      tags: [auth]
+      summary: Create or update user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProfileBody"
+      responses:
+        "200":
+          description: Profile saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /resources:
+    get:
+      operationId: listResources
+      tags: [resources]
+      summary: List learning resources
+      parameters:
+        - name: level
+          in: query
+          schema:
+            type: string
+        - name: subject
+          in: query
+          schema:
+            type: string
+        - name: type
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of resources
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Resource"
+    post:
+      operationId: createResource
+      tags: [resources]
+      summary: Post a new resource
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateResourceBody"
+      responses:
+        "201":
+          description: Resource created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Resource"
+
+  /resources/{id}:
+    get:
+      operationId: getResource
+      tags: [resources]
+      summary: Get a single resource
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Resource"
+    delete:
+      operationId: deleteResource
+      tags: [resources]
+      summary: Delete a resource
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /resources/{id}/like:
+    post:
+      operationId: likeResource
+      tags: [resources]
+      summary: Like a resource
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Like toggled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LikeResult"
+
+  /rooms:
+    get:
+      operationId: listRooms
+      tags: [rooms]
+      summary: List study rooms
+      parameters:
+        - name: level
+          in: query
+          schema:
+            type: string
+        - name: subject
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of rooms
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StudyRoom"
+    post:
+      operationId: createRoom
+      tags: [rooms]
+      summary: Create a study room
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRoomBody"
+      responses:
+        "201":
+          description: Room created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudyRoom"
+
+  /rooms/{id}:
+    get:
+      operationId: getRoom
+      tags: [rooms]
+      summary: Get a study room
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Room
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudyRoom"
+
+  /rooms/{id}/messages:
+    get:
+      operationId: getRoomMessages
+      tags: [messages]
+      summary: Get messages in a room
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RoomMessage"
+    post:
+      operationId: sendRoomMessage
+      tags: [messages]
+      summary: Send a message to a room
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendRoomMessageBody"
+      responses:
+        "201":
+          description: Message sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoomMessage"
+
+  /openai/support/chat:
+    post:
+      operationId: sendSupportMessage
+      tags: [openai]
+      summary: Send message to AI emotional support chatbot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendSupportMessageBody"
+      responses:
+        "200":
+          description: AI streaming response (SSE)
+          content:
+            text/event-stream:
+              schema:
+                type: string
+
+  /analytics/dashboard:
+    get:
+      operationId: getDashboardStats
+      tags: [analytics]
+      summary: Get dashboard analytics data
+      responses:
+        "200":
+          description: Analytics stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +317,280 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        displayName:
+          type: string
+        schoolLevel:
+          type: string
+          enum: [primary, secondary, university]
+        grade:
+          type: string
+        school:
+          type: string
+        subjects:
+          type: array
+          items:
+            type: string
+        language:
+          type: string
+          enum: [ar, fr]
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, username, displayName, schoolLevel, grade, school, subjects, language, createdAt]
+
+    CreateProfileBody:
+      type: object
+      properties:
+        displayName:
+          type: string
+        schoolLevel:
+          type: string
+          enum: [primary, secondary, university]
+        grade:
+          type: string
+        school:
+          type: string
+        subjects:
+          type: array
+          items:
+            type: string
+        language:
+          type: string
+          enum: [ar, fr]
+      required: [displayName, schoolLevel, grade, school, subjects, language]
+
+    Resource:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        type:
+          type: string
+          enum: [summary, notes, exam, exercise, other]
+        subject:
+          type: string
+        level:
+          type: string
+          enum: [primary, secondary, university]
+        grade:
+          type: string
+        language:
+          type: string
+          enum: [ar, fr, both]
+        fileUrl:
+          type: string
+        authorId:
+          type: integer
+        authorName:
+          type: string
+        likes:
+          type: integer
+        downloads:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, title, description, type, subject, level, grade, language, authorId, authorName, likes, downloads, createdAt]
+
+    CreateResourceBody:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        type:
+          type: string
+          enum: [summary, notes, exam, exercise, other]
+        subject:
+          type: string
+        level:
+          type: string
+          enum: [primary, secondary, university]
+        grade:
+          type: string
+        language:
+          type: string
+          enum: [ar, fr, both]
+        fileUrl:
+          type: string
+      required: [title, description, type, subject, level, grade, language]
+
+    LikeResult:
+      type: object
+      properties:
+        likes:
+          type: integer
+        liked:
+          type: boolean
+      required: [likes, liked]
+
+    StudyRoom:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        subject:
+          type: string
+        level:
+          type: string
+          enum: [primary, secondary, university]
+        grade:
+          type: string
+        language:
+          type: string
+          enum: [ar, fr, both]
+        memberCount:
+          type: integer
+        messageCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, name, description, subject, level, grade, language, memberCount, messageCount, createdAt]
+
+    CreateRoomBody:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        subject:
+          type: string
+        level:
+          type: string
+          enum: [primary, secondary, university]
+        grade:
+          type: string
+        language:
+          type: string
+          enum: [ar, fr, both]
+      required: [name, description, subject, level, grade, language]
+
+    RoomMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        roomId:
+          type: integer
+        authorId:
+          type: integer
+        authorName:
+          type: string
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, roomId, authorId, authorName, content, createdAt]
+
+    SendRoomMessageBody:
+      type: object
+      properties:
+        content:
+          type: string
+      required: [content]
+
+    SendSupportMessageBody:
+      type: object
+      properties:
+        message:
+          type: string
+        history:
+          type: array
+          items:
+            type: object
+            properties:
+              role:
+                type: string
+                enum: [user, assistant]
+              content:
+                type: string
+            required: [role, content]
+      required: [message]
+
+    DashboardStats:
+      type: object
+      properties:
+        totalResources:
+          type: integer
+        totalRooms:
+          type: integer
+        totalUsers:
+          type: integer
+        totalMessages:
+          type: integer
+        resourcesByLevel:
+          type: array
+          items:
+            type: object
+            properties:
+              level:
+                type: string
+              count:
+                type: integer
+            required: [level, count]
+        resourcesByType:
+          type: array
+          items:
+            type: object
+            properties:
+              type:
+                type: string
+              count:
+                type: integer
+            required: [type, count]
+        resourcesBySubject:
+          type: array
+          items:
+            type: object
+            properties:
+              subject:
+                type: string
+              count:
+                type: integer
+            required: [subject, count]
+        recentActivity:
+          type: array
+          items:
+            type: object
+            properties:
+              date:
+                type: string
+              resources:
+                type: integer
+              messages:
+                type: integer
+            required: [date, resources, messages]
+        topSubjects:
+          type: array
+          items:
+            type: object
+            properties:
+              subject:
+                type: string
+              resources:
+                type: integer
+              rooms:
+                type: integer
+            required: [subject, resources, rooms]
+      required: [totalResources, totalRooms, totalUsers, totalMessages, resourcesByLevel, resourcesByType, resourcesBySubject, recentActivity, topSubjects]

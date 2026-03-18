@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Tunisian Student Platform"
+version = "1.0.0"
+id = "artifacts/tunisian-learn"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+localPort = 25533
+name = "web"
+paths = ["/"]
+
+[services.development]
+run = "pnpm --filter @workspace/tunisian-learn run dev"
+
+[services.env]
+PORT = "25533"
+BASE_PATH = "/"
+
+[services.production]
+build = ["pnpm", "--filter", "@workspace/tunisian-learn", "run", "build"]
+publicDir = "artifacts/tunisian-learn/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
